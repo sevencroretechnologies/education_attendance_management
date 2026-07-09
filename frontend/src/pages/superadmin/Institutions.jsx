@@ -51,6 +51,9 @@ export default function Institutions() {
         { name: 'email', label: 'Email', type: 'email', required: true },
         { name: 'phone', label: 'Phone' },
         { name: 'address', label: 'Address' },
+        { name: 'admin.name', label: 'Admin Name', required: true, showOnEdit: false },
+        { name: 'admin.email', label: 'Admin Email', type: 'email', required: true, showOnEdit: false },
+        { name: 'admin.password', label: 'Admin Password', type: 'password', required: true, showOnEdit: false },
       ]}
     />
   )

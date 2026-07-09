@@ -15,6 +15,15 @@ import StudentDashboard from './pages/dashboards/StudentDashboard'
 import InstitutionTypes from './pages/superadmin/InstitutionTypes'
 import Institutions from './pages/superadmin/Institutions'
 import Campuses from './pages/institution/Campuses'
+import InstitutionAcademicYears from './pages/institution/AcademicYears'
+import InstitutionDepartments from './pages/institution/Departments'
+import InstitutionSemesters from './pages/institution/Semesters'
+import InstitutionSections from './pages/institution/Sections'
+import InstitutionSubjects from './pages/institution/Subjects'
+import InstitutionFaculty from './pages/institution/Faculty'
+import InstitutionStudents from './pages/institution/Students'
+import InstitutionFacultyAllocations from './pages/institution/FacultyAllocations'
+import InstitutionAttendanceSessions from './pages/institution/AttendanceSessions'
 import AcademicYears from './pages/campus/AcademicYears'
 import Departments from './pages/campus/Departments'
 import Semesters from './pages/campus/Semesters'
@@ -57,6 +66,15 @@ export default function App() {
       <Route element={portal([ROLES.INSTITUTION_ADMIN])}>
         <Route path="/institution/dashboard" element={<InstitutionDashboard />} />
         <Route path="/institution/campuses" element={<Campuses />} />
+        <Route path="/institution/academic-years" element={<InstitutionAcademicYears />} />
+        <Route path="/institution/departments" element={<InstitutionDepartments />} />
+        <Route path="/institution/semesters" element={<InstitutionSemesters />} />
+        <Route path="/institution/sections" element={<InstitutionSections />} />
+        <Route path="/institution/subjects" element={<InstitutionSubjects />} />
+        <Route path="/institution/faculty" element={<InstitutionFaculty />} />
+        <Route path="/institution/students" element={<InstitutionStudents />} />
+        <Route path="/institution/faculty-allocations" element={<InstitutionFacultyAllocations />} />
+        <Route path="/institution/attendance-sessions" element={<InstitutionAttendanceSessions />} />
       </Route>
 
       <Route element={portal([ROLES.CAMPUS_ADMIN])}>

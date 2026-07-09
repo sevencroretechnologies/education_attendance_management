@@ -31,7 +31,7 @@ abstract class CrudController extends BaseController
     /** @return array<int, string> */
     protected function filterable(): array
     {
-        return ['status'];
+        return ['status', 'campus_id'];
     }
 
     /** @return array<int, string> */

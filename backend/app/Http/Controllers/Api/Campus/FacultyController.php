@@ -38,7 +38,7 @@ class FacultyController extends CrudController
 
     protected function filterable(): array
     {
-        return ['status', 'department_id'];
+        return ['status', 'campus_id', 'department_id'];
     }
 
     protected function listQuery(Request $request): Builder

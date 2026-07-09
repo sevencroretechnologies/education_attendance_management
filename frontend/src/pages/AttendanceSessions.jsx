@@ -12,8 +12,10 @@ const STATUSES = ['present', 'absent', 'late', 'excused']
  * campus admin (`/campus/...`) and faculty (`/faculty/...`) portals.
  * `allocationsEndpoint` differs per role (campus lists all; faculty lists own).
  */
-export default function AttendanceSessions({ base, allocationsEndpoint }) {
+export default function AttendanceSessions({ base, allocationsEndpoint, scope = {} }) {
   const toast = useToast()
+  const scopeKey = JSON.stringify(scope)
+  const filterParams = Object.fromEntries(Object.entries(scope).map(([k, v]) => [`filter[${k}]`, v]))
   const [items, setItems] = useState([])
   const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0 })
   const [page, setPage] = useState(1)
@@ -29,12 +31,15 @@ export default function AttendanceSessions({ base, allocationsEndpoint }) {
   const allocations = useOptions(
     allocationsEndpoint,
     (r) => `${r.subject?.name || 'Subject'} — ${r.section?.name || 'Section'}`,
+    Object.keys(filterParams).length ? filterParams : null,
   )
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const { data } = await client.get(`${base}/attendance-sessions`, { params: { page, per_page: 10 } })
+      const { data } = await client.get(`${base}/attendance-sessions`, {
+        params: { page, per_page: 10, ...filterParams },
+      })
       setItems(data.data.items || [])
       setMeta(data.data.meta || { current_page: 1, last_page: 1, total: 0 })
     } catch (err) {
@@ -42,7 +47,8 @@ export default function AttendanceSessions({ base, allocationsEndpoint }) {
     } finally {
       setLoading(false)
     }
-  }, [base, page, toast])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [base, page, toast, scopeKey])
 
   useEffect(() => {
     load()
@@ -57,7 +63,7 @@ export default function AttendanceSessions({ base, allocationsEndpoint }) {
   const submitCreate = async (e) => {
     e.preventDefault()
     try {
-      await client.post(`${base}/attendance-sessions`, form)
+      await client.post(`${base}/attendance-sessions`, { ...form, ...scope })
       toast.success('Session created.')
       setCreateOpen(false)
       load()

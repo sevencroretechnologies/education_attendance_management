@@ -42,7 +42,7 @@ class SubjectController extends CrudController
 
     protected function filterable(): array
     {
-        return ['status', 'department_id', 'semester_id'];
+        return ['status', 'campus_id', 'department_id', 'semester_id'];
     }
 
     protected function listQuery(Request $request): Builder

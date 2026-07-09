@@ -38,7 +38,7 @@ class StudentController extends CrudController
 
     protected function filterable(): array
     {
-        return ['status', 'section_id'];
+        return ['status', 'campus_id', 'section_id'];
     }
 
     protected function searchable(): array

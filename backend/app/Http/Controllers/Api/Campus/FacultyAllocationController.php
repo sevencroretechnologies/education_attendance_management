@@ -37,7 +37,7 @@ class FacultyAllocationController extends CrudController
 
     protected function filterable(): array
     {
-        return ['status', 'faculty_id', 'subject_id', 'section_id', 'academic_year_id'];
+        return ['status', 'campus_id', 'faculty_id', 'subject_id', 'section_id', 'academic_year_id'];
     }
 
     protected function relations(): array

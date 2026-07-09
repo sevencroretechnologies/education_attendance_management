@@ -13,12 +13,37 @@ import Modal from './Modal'
  *  - columns:  [{ key, label, render? }]
  *  - fields:   [{ name, label, type, options?, required?, showOnEdit? }]
  *  - canCreate/canEdit/canDelete/canToggle: booleans (default true)
+ *  - scope:    key/value pairs applied both as list filters (`filter[key]`) and
+ *              merged into every create/update payload (e.g. { campus_id }).
+ *
+ * Field names may use dot notation (e.g. `admin.email`) to build a nested
+ * request payload (`{ admin: { email } }`).
  */
+function buildPayload(form, fields, scope) {
+  const passwordFields = new Set(fields.filter((f) => f.type === 'password').map((f) => f.name))
+  const payload = {}
+  const setPath = (obj, path, value) => {
+    const parts = path.split('.')
+    let node = obj
+    parts.forEach((part, i) => {
+      if (i === parts.length - 1) node[part] = value
+      else node = node[part] ??= {}
+    })
+  }
+  Object.entries(form).forEach(([key, value]) => {
+    // Skip empty password fields so unchanged passwords aren't submitted.
+    if (passwordFields.has(key) && (value === '' || value == null)) return
+    setPath(payload, key, value)
+  })
+  return { ...payload, ...scope }
+}
+
 export default function CrudPage({
   title,
   endpoint,
   columns,
   fields = [],
+  scope = {},
   canCreate = true,
   canEdit = true,
   canDelete = true,
@@ -36,10 +61,17 @@ export default function CrudPage({
   const [formErrors, setFormErrors] = useState({})
   const [saving, setSaving] = useState(false)
 
+  const scopeKey = JSON.stringify(scope)
+
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const { data } = await client.get(endpoint, { params: { page, search, per_page: 10 } })
+      const filterParams = Object.fromEntries(
+        Object.entries(scope).map(([k, v]) => [`filter[${k}]`, v]),
+      )
+      const { data } = await client.get(endpoint, {
+        params: { page, search, per_page: 10, ...filterParams },
+      })
       setItems(data.data.items || [])
       setMeta(data.data.meta || { current_page: 1, last_page: 1, total: 0 })
     } catch (err) {
@@ -47,7 +79,8 @@ export default function CrudPage({
     } finally {
       setLoading(false)
     }
-  }, [endpoint, page, search, toast])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endpoint, page, search, toast, scopeKey])
 
   useEffect(() => {
     load()
@@ -72,11 +105,12 @@ export default function CrudPage({
     setSaving(true)
     setFormErrors({})
     try {
+      const payload = buildPayload(form, fields, scope)
       if (editing) {
-        await client.put(`${endpoint}/${editing.id}`, form)
+        await client.put(`${endpoint}/${editing.id}`, payload)
         toast.success(`${title} updated successfully.`)
       } else {
-        await client.post(endpoint, form)
+        await client.post(endpoint, payload)
         toast.success(`${title} created successfully.`)
       }
       setModalOpen(false)

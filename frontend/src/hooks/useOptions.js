@@ -5,13 +5,18 @@ import client from '../api/client'
  * Fetches a resource list and maps it to { value, label } select options.
  * `label` may be a key string or a function (row) => string.
  */
-export default function useOptions(endpoint, label = 'name') {
+export default function useOptions(endpoint, label = 'name', params = null) {
   const [options, setOptions] = useState([])
+  const paramsKey = params ? JSON.stringify(params) : ''
 
   useEffect(() => {
     let active = true
+    if (!endpoint) {
+      setOptions([])
+      return
+    }
     client
-      .get(endpoint, { params: { per_page: 100 } })
+      .get(endpoint, { params: { per_page: 100, ...(params || {}) } })
       .then(({ data }) => {
         if (!active) return
         const items = data.data.items || data.data || []
@@ -26,7 +31,8 @@ export default function useOptions(endpoint, label = 'name') {
     return () => {
       active = false
     }
-  }, [endpoint, label])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endpoint, label, paramsKey])
 
   return options
 }
