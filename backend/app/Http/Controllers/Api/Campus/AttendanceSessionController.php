@@ -43,7 +43,7 @@ class AttendanceSessionController extends CrudController
 
     protected function filterable(): array
     {
-        return ['status', 'faculty_allocation_id'];
+        return ['status', 'campus_id', 'faculty_allocation_id'];
     }
 
     protected function searchable(): array

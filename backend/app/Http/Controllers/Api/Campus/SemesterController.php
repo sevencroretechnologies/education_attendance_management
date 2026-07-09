@@ -42,7 +42,7 @@ class SemesterController extends CrudController
 
     protected function filterable(): array
     {
-        return ['status', 'department_id', 'academic_year_id'];
+        return ['status', 'campus_id', 'department_id', 'academic_year_id'];
     }
 
     protected function listQuery(Request $request): Builder

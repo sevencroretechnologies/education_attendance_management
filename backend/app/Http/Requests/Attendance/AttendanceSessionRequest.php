@@ -3,12 +3,14 @@
 namespace App\Http\Requests\Attendance;
 
 use App\Enums\SessionStatus;
-use App\Support\TenantContext;
+use App\Http\Requests\Concerns\ScopesToCampus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class AttendanceSessionRequest extends FormRequest
 {
+    use ScopesToCampus;
+
     public function authorize(): bool
     {
         return true;
@@ -16,13 +18,14 @@ class AttendanceSessionRequest extends FormRequest
 
     public function rules(): array
     {
-        $campusId = app(TenantContext::class)->campusId();
+        $campusIds = $this->scopeCampusIds();
         $required = $this->isMethod('POST') ? 'required' : 'sometimes';
 
         return [
+            ...$this->campusIdRules(),
             'faculty_allocation_id' => [
                 $required, 'integer',
-                Rule::exists('faculty_allocations', 'id')->where(fn ($q) => $q->where('campus_id', $campusId)),
+                Rule::exists('faculty_allocations', 'id')->where(fn ($q) => $q->whereIn('campus_id', $campusIds)),
             ],
             'session_date' => [$required, 'date'],
             'start_time' => ['nullable', 'date_format:H:i'],

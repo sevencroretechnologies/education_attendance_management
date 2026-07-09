@@ -23,11 +23,11 @@ class StoreInstitutionRequest extends FormRequest
             'address' => ['nullable', 'string'],
             'status' => ['sometimes', 'boolean'],
 
-            // Optional first institution admin.
-            'admin' => ['nullable', 'array'],
-            'admin.name' => ['required_with:admin', 'string', 'max:150'],
-            'admin.email' => ['required_with:admin', 'email', 'max:191', 'unique:users,email'],
-            'admin.password' => ['required_with:admin', 'confirmed', Password::defaults()],
+            // The institution admin login is created together with the institution.
+            'admin' => ['required', 'array'],
+            'admin.name' => ['required', 'string', 'max:150'],
+            'admin.email' => ['required', 'email', 'max:191', 'unique:users,email'],
+            'admin.password' => ['required', Password::defaults()],
         ];
     }
 }

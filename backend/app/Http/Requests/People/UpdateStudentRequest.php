@@ -2,14 +2,16 @@
 
 namespace App\Http\Requests\People;
 
+use App\Http\Requests\Concerns\ScopesToCampus;
 use App\Models\Student;
-use App\Support\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class UpdateStudentRequest extends FormRequest
 {
+    use ScopesToCampus;
+
     public function authorize(): bool
     {
         return true;
@@ -18,16 +20,18 @@ class UpdateStudentRequest extends FormRequest
     public function rules(): array
     {
         $id = $this->route('id');
-        $campusId = app(TenantContext::class)->campusId();
+        $campusId = $this->targetCampusId();
+        $campusIds = $this->scopeCampusIds();
         $userId = Student::withTrashed()->find($id)?->user_id;
 
         return [
+            ...$this->campusIdRules(),
             'name' => ['sometimes', 'string', 'max:150'],
             'email' => ['sometimes', 'email', 'max:191', Rule::unique('users', 'email')->ignore($userId)],
-            'password' => ['nullable', 'confirmed', Password::defaults()],
+            'password' => ['nullable', Password::defaults()],
             'section_id' => [
                 'sometimes', 'integer',
-                Rule::exists('sections', 'id')->where(fn ($q) => $q->where('campus_id', $campusId)),
+                Rule::exists('sections', 'id')->where(fn ($q) => $q->whereIn('campus_id', $campusIds)),
             ],
             'roll_number' => [
                 'sometimes', 'string', 'max:50',

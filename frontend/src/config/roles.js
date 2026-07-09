@@ -25,6 +25,15 @@ export const NAV_BY_ROLE = {
   institution_admin: [
     { label: 'Dashboard', to: '/institution/dashboard' },
     { label: 'Campuses', to: '/institution/campuses' },
+    { label: 'Academic Years', to: '/institution/academic-years' },
+    { label: 'Departments', to: '/institution/departments' },
+    { label: 'Semesters', to: '/institution/semesters' },
+    { label: 'Sections', to: '/institution/sections' },
+    { label: 'Subjects', to: '/institution/subjects' },
+    { label: 'Faculty', to: '/institution/faculty' },
+    { label: 'Students', to: '/institution/students' },
+    { label: 'Faculty Allocations', to: '/institution/faculty-allocations' },
+    { label: 'Attendance Sessions', to: '/institution/attendance-sessions' },
   ],
   campus_admin: [
     { label: 'Dashboard', to: '/campus/dashboard' },

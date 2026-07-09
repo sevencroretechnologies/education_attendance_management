@@ -78,7 +78,7 @@ class AttendanceSessionService extends BaseService
         $session->loadMissing('allocation', 'records');
         $recorded = $session->records->keyBy('student_id');
 
-        return \App\Models\Student::where('section_id', $session->allocation->section_id)
+        return Student::where('section_id', $session->allocation->section_id)
             ->with('user')
             ->orderBy('roll_number')
             ->get()

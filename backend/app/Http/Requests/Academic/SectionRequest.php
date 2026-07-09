@@ -2,12 +2,14 @@
 
 namespace App\Http\Requests\Academic;
 
-use App\Support\TenantContext;
+use App\Http\Requests\Concerns\ScopesToCampus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class SectionRequest extends FormRequest
 {
+    use ScopesToCampus;
+
     public function authorize(): bool
     {
         return true;
@@ -16,13 +18,14 @@ class SectionRequest extends FormRequest
     public function rules(): array
     {
         $id = $this->route('id');
-        $campusId = app(TenantContext::class)->campusId();
+        $campusIds = $this->scopeCampusIds();
         $required = $this->isMethod('POST') ? 'required' : 'sometimes';
 
         return [
+            ...$this->campusIdRules(),
             'semester_id' => [
                 $required, 'integer',
-                Rule::exists('semesters', 'id')->where(fn ($q) => $q->where('campus_id', $campusId)),
+                Rule::exists('semesters', 'id')->where(fn ($q) => $q->whereIn('campus_id', $campusIds)),
             ],
             'name' => [
                 $required, 'string', 'max:50',

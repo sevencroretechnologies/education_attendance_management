@@ -40,7 +40,7 @@ class AcademicYearController extends CrudController
 
     protected function filterable(): array
     {
-        return ['status', 'is_current'];
+        return ['status', 'campus_id', 'is_current'];
     }
 
     public function store(AcademicYearRequest $request): JsonResponse

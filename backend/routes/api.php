@@ -79,17 +79,27 @@ Route::middleware(['auth:sanctum', 'active', 'tenant'])->group(function () {
     | Institution Admin
     */
     Route::prefix('institution')->middleware('role:institution_admin')->group(function () {
-        crudRoutes('campuses', CampusController::class);
         Route::get('dashboard', [DashboardController::class, 'index']);
         Route::get('analytics', [DashboardController::class, 'analytics']);
 
-        // Read-only, institution-wide views (global tenant scope filters to own campuses).
-        Route::get('departments', [DepartmentController::class, 'index']);
-        Route::get('subjects', [SubjectController::class, 'index']);
-        Route::get('academic-years', [AcademicYearController::class, 'index']);
-        Route::get('faculty', [FacultyController::class, 'index']);
-        Route::get('students', [StudentController::class, 'index']);
+        // Institution admins manage every campus in their institution and all of
+        // its academic data. The tenant scope restricts reads/writes to the
+        // institution's campuses; requests require an in-institution campus_id.
+        crudRoutes('campuses', CampusController::class);
+        crudRoutes('academic-years', AcademicYearController::class);
+        crudRoutes('departments', DepartmentController::class);
+        crudRoutes('semesters', SemesterController::class);
+        crudRoutes('sections', SectionController::class);
+        crudRoutes('subjects', SubjectController::class);
+        crudRoutes('faculty', FacultyController::class);
+        crudRoutes('students', StudentController::class);
+        crudRoutes('faculty-allocations', FacultyAllocationController::class);
+        crudRoutes('attendance-sessions', AttendanceSessionController::class);
+        Route::post('attendance-sessions/{id}/mark', [AttendanceSessionController::class, 'mark'])->whereNumber('id');
+        Route::patch('attendance-sessions/{id}/close', [AttendanceSessionController::class, 'close'])->whereNumber('id');
+        Route::patch('attendance-sessions/{id}/reopen', [AttendanceSessionController::class, 'reopen'])->whereNumber('id');
         Route::get('attendance', [AttendanceController::class, 'index']);
+        Route::get('attendance/{id}', [AttendanceController::class, 'show'])->whereNumber('id');
         Route::get('reports', [AttendanceController::class, 'index']);
     });
 
