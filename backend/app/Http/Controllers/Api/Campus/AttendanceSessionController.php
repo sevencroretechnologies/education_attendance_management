@@ -81,7 +81,10 @@ class AttendanceSessionController extends CrudController
             ->with([...$this->relations(), 'records.student.user'])
             ->findOrFail($id);
 
-        return $this->ok(new AttendanceSessionResource($model), 'Attendance session retrieved successfully.');
+        return $this->ok([
+            'session' => (new AttendanceSessionResource($model))->resolve(),
+            'roster' => $this->sessionService->roster($model),
+        ], 'Attendance session retrieved successfully.');
     }
 
     public function mark(MarkAttendanceRequest $request, int $id): JsonResponse

@@ -67,6 +67,31 @@ class AttendanceSessionService extends BaseService
         });
     }
 
+    /**
+     * Build the marking roster: every student in the session's section paired
+     * with any attendance already recorded for this session.
+     *
+     * @return array<int, array{student_id:int, name:string, roll_number:string, status:?string, remarks:?string}>
+     */
+    public function roster(AttendanceSession $session): array
+    {
+        $session->loadMissing('allocation', 'records');
+        $recorded = $session->records->keyBy('student_id');
+
+        return \App\Models\Student::where('section_id', $session->allocation->section_id)
+            ->with('user')
+            ->orderBy('roll_number')
+            ->get()
+            ->map(fn ($student) => [
+                'student_id' => $student->id,
+                'name' => $student->user?->name,
+                'roll_number' => $student->roll_number,
+                'status' => $recorded->get($student->id)?->status?->value,
+                'remarks' => $recorded->get($student->id)?->remarks,
+            ])
+            ->all();
+    }
+
     public function close(AttendanceSession $session): AttendanceSession
     {
         $session->update(['status' => SessionStatus::Closed]);

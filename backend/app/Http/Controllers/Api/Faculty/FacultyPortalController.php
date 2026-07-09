@@ -81,7 +81,10 @@ class FacultyPortalController extends BaseController
     {
         $session = $this->ownSession($request, $id, ['allocation.subject', 'allocation.section', 'records.student.user']);
 
-        return $this->ok(new AttendanceSessionResource($session), 'Attendance session retrieved successfully.');
+        return $this->ok([
+            'session' => (new AttendanceSessionResource($session))->resolve(),
+            'roster' => $this->sessionService->roster($session),
+        ], 'Attendance session retrieved successfully.');
     }
 
     public function mark(MarkAttendanceRequest $request, int $id): JsonResponse
